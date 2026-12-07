@@ -1,126 +1,34 @@
-# 냉장고팜 — 냉장고 형태 스마트팜 완제품
+# 냉장고팜
 
-> 미니 냉장고 케이스 안에 P4 + Arduino Nano + ESP32-CAM 3-tier 조합으로 만든 실내용 스마트팜
-> 완제품의 개발기와, 24시간 운영에서 겪은 두 건의 사고를 5중 다층 방어망으로 안정화한 기록의
-> 공개 스냅샷입니다.
+냉장고 안에 작은 재배실을 만들었습니다. 문 앞의 터치 화면에서 식물 주변의 온습도와 조명 상태를 확인하고, 자리를 비운 동안에는 장치가 저장한 일정에 따라 조명을 켜고 물을 줍니다.
 
-**개발 프로젝트**. 이 저장소는 실 개발 저장소(사설) 의 아키텍처·사고 대응·블로그 원고를
-독자가 참조할 수 있도록 정리한 공개 스냅샷이며, 실 소스와 운영 좌표는 포함하지 않습니다.
+![냉장고팜 v5 실물 터치 화면. 상추 참고 이미지 옆에 온도·습도·조도·이산화탄소가 표시된다.](docs/images/v5-p4-cultivation.png)
 
----
+*냉장고팜 v5 개발기의 P4 화면. 숫자는 시험용 모의 센서 보고값이며, 상추 사진은 작물 참고 이미지입니다.*
 
-## 무엇이 냉장고팜인가
+## v5 개발기에서 확인한 것
 
-**냉장고 케이스 활용** — 단열·밀폐·조명 제어가 이미 완비된 미니 냉장고 케이스를 실내 스마트팜
-플랫폼으로 재활용. 유리온실이 어울리지 않는 실내 · 소량 재배 · 판매 채널 대상.
-
-**하드웨어 3-tier** (완제품 내부):
-- **Arduino Nano (ATmega328P)** — 센서 I2C (SHT20/TSL2591/MH-Z19B) + 릴레이 5종 (FAN/HEATER/COOLING/LED/WATER)
-- **JC-ESP32P4-M3** — LVGL UI (800×1280 MIPI DSI) + Wi-Fi backend 링크 + webview
-- **ESP32-CAM** — 내부 상태 실시간 MJPEG stream (P4 webview 로 표시)
-
-**통신**:
-- Nano ↔ P4 : 자체 UART binary protocol (0xA5/0x5A markers) — 완제품 내부, low overhead
-- P4 ↔ Backend : Wi-Fi + MQTT + REST
-- CAM → P4 : Wi-Fi MJPEG (P4 는 raw frame decode)
-
-**Backend** : Node Express + Vite SPA (legacy) — 자동제어 룰, 알림톡·SMS·email, 원격 지원 remote-webview.
-
----
-
-## 사고 대응이 이 프로젝트의 핵심
-
-첫 사고 (D-23A08CD8, 2026-05-17) 는 **18시간 cooling stuck**. SHT20 이 I2C bus 상 freeze
-되고 Nano 는 마지막 값 유지, 자동제어는 그 값 기준으로 계속 cooling ON — 냉장고 내부 결빙.
-
-두번째 (2026-06-02) 는 **2h18m network stuck + 32°C 폭주**. Wi-Fi 재연결 후 MQTT 재접속
-실패, 그 사이 heater 켜진 채로 지속, 알림톡 실패로 사용자에게 즉시 안 감.
-
-결과적으로 5중 방어망 구축:
-
-```
-1차: Nano temp+humi 15분 identical  → reboot
-2차: Nano SHT20 5분 (30회) fail     → reboot
-3차: Nano WDT 8s                    → hang 방어
-4차: P4 TWDT panic                  → P4 hang 방어
-5차: Backend stuck detect            → 알림톡·SMS·email 이중화 → 사용자 원격 개입
-```
-
-**"동작한다" ≠ "24시간 안정"** 을 배운 프로젝트. 상세: [docs/incidents.md](docs/incidents.md).
-
----
-
-## 저장소 구성
-
-```
-refrigerator-farm-showcase/
-├── README.md                # ← 지금 이 파일
-├── LICENSE                  # MIT
-├── blog-post.md             # 개발기 원고 (제품 story + 사고 대응 서사)
-├── docs/
-│   ├── architecture.md      # 3-tier hardware · Nano↔P4 프로토콜 · CAM 스트림 · LVGL UI
-│   └── incidents.md         # 사고 2건 상세 + 다층 방어망 구축 과정
-└── firmware/
-    └── README.md            # 컴포넌트 요약 (p4/nano/esp32-cam)
-```
-
----
-
-## 어디부터 읽으면 좋을까
-
-**블로그 서사부터** — [blog-post.md](blog-post.md) 는 제품 아이디어에서 사고 대응·판매 준비
-까지 전 과정을 시간 순서로. 특정 부분만 궁금하면:
-
-| 관심사 | 문서 |
+| 궁금한 점 | 어디서 확인하나요? |
 |---|---|
-| 하드웨어 구조·통신 프로토콜 | [docs/architecture.md](docs/architecture.md) |
-| 사고 case study + 방어망 | [docs/incidents.md](docs/incidents.md) |
-| Firmware 컴포넌트 · 빌드 | [firmware/README.md](firmware/README.md) |
+| 조명이 왜 켜졌을까? | P4에서 온도 카드를 누르면 측정값, 장치에 적용된 규칙, 실제로 보고한 출력 상태를 함께 봅니다. |
+| 다음 단계의 급수 시간을 바꿔도 될까? | 웹과 Android에서 재배 단계를 편집합니다. 편집 중 단계가 바뀌면 새 급수 설정과 작성하던 초안을 비교할 수 있습니다. |
+| 이번 주에 냉각 설정을 조정할 근거가 있을까? | 웹 재배 탭에서 최근 7일의 온습도·CO₂·조도와 냉각 출력 이력을 검토합니다. AI가 참고한 구간과 관찰 기준을 공개하며, 운영자가 적용 여부를 결정합니다. |
+| 외출 중 알림이 오면 무엇을 볼 수 있을까? | Android 푸시를 누르면 해당 냉장고팜의 알림 기록이 열립니다. 현장에서는 P4로 같은 사건을 확인 처리할 수 있습니다. |
 
----
+개발기에 22 → 27 → 22 °C를 입력했을 때 조명은 어떻게 반응했는지, 7일 중 이틀만 기록이 있을 때 AI가 무엇을 제안했는지 화면과 함께 정리했습니다. [v5 개발기와 검증 기록](docs/v5.md)
 
-## 관련 자매 프로젝트
+## 냉장고팜의 두 세대
 
-**냉장고팜** 은 자체 UART 프로토콜 기반 완제품입니다. RS485 **KS X 3267 표준 준수** 방향의
-스마트팜 통합 제어기는 별개 저장소에서 진행 중이며, 다른 서사 · 다른 스택입니다:
-
-- **[SerialLink KS X 3267 showcase](https://github.com/yeyebee/seriallink-showcase)** — 표준 스택 (ESP32-S3 master + C3 slave + P4 HMI + Rust + TimescaleDB + SvelteKit)
-
-두 프로젝트는 같은 저자 (yeyebee) 의 스마트팜 시리즈이지만 목표가 다릅니다:
-
-| | 냉장고팜 (이 저장소) | SerialLink KS X 3267 |
+| | KITV3 완제품 | v5 개발기 |
 |---|---|---|
-| 성격 | 완제품 (실내 소형) | 표준 준수 제어기 (이기종 확장) |
-| 하드웨어 | P4 + Nano + ESP32-CAM | ESP32-S3 + C3 + P4 |
-| 프로토콜 | 자체 UART binary | RS485 Modbus RTU (KS X 3267) |
-| Backend | Node Express + Vite SPA | Rust axum + TimescaleDB |
-| 서사 톤 | 제품 개발·사고 대응 | 표준 준수·검증 |
+| 장치 안에서 | Arduino Nano가 센서와 릴레이를 맡고 P4가 터치 UI, ESP32-CAM이 영상을 담당 | ESP32-S3가 센서와 출력 14개를 담당하고 P4가 터치 UI를 제공 |
+| 장치 밖에서 | Node.js 서버에서 원격 제어와 장애 알림을 제공 | Rust 서버가 설정·이력·알림을 관리하고 웹과 Android가 공유 |
+| 읽을거리 | [KITV3 시스템 구조](docs/architecture.md) · [펌웨어 구성](firmware/README.md) | [v5의 현장 제어와 재배 분석](docs/v5.md) |
 
----
+KITV3에서는 센서값이 멈춘 채 냉각이 18시간 계속된 적이 있습니다. 또 다른 날에는 네트워크가 2시간 18분 끊긴 사이 내부 온도가 32 °C까지 올랐습니다. 당시의 진단과 장치·서버에 더한 다섯 단계 방어책을 읽을 수 있습니다. [사고 분석](docs/incidents.md) · [개발기 원문](blog-post.md)
 
-## 이 저장소의 성격
+## 공개 자료
 
-이 저장소는 **참조·인용 목적**입니다. Clone 해서 그대로 돌리는 튜토리얼이 아닙니다:
+이 저장소에는 제품 구조, 화면, 개발 검증 기록을 싣습니다. 초판과 이번 개정판은 각각 고정된 버전으로 인용할 수 있습니다. [KITV3 초판](https://github.com/yeyebee/refrigerator-farm-showcase/tree/v1.0-blog) · [v5 개정판](https://github.com/yeyebee/refrigerator-farm-showcase/tree/v1.1-blog) · [MIT 라이선스](LICENSE)
 
-- 실 firmware 빌드는 별도 사설 저장소에 있음 (독자가 재현하려면 실 하드웨어 + 냉장고 케이스 필요)
-- 서버 코드는 발췌만 (실 배포 좌표·자격증명·secret 은 포함하지 않음)
-- 사고 로그·백엔드 코드는 개념 수준
-
-원본 사설 저장소는 유지보수 중이며, 이 저장소는 **블로그 발행 시점의 스냅샷**입니다.
-
----
-
-## 인용
-
-블로그·논문·기술문서에서 이 저장소를 인용하려면:
-
-```
-냉장고팜 — 냉장고 형태 스마트팜 완제품 개발기 (2026).
-https://github.com/yeyebee/refrigerator-farm-showcase (tag: v1.0-blog)
-```
-
----
-
-## 라이선스
-
-[MIT](LICENSE). 개발 프로젝트.
+여러 제조사의 센서와 제어기를 RS485로 연결하는 KS X 3267 통합제어기의 개발 기록도 공개하고 있습니다. [SerialLink 통합제어기 쇼케이스](https://github.com/yeyebee/seriallink-showcase)

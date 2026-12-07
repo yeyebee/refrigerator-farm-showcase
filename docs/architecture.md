@@ -1,4 +1,6 @@
-# 냉장고팜 시스템 아키텍처
+# KITV3 냉장고팜 시스템 아키텍처
+
+2026년 7월 완제품의 구성입니다. 후속 개발기의 제어 구조는 [냉장고팜 v5](v5.md)에서 볼 수 있습니다.
 
 냉장고 형태의 스마트팜 완제품 KITV3 — Arduino Nano + JC-ESP32P4-M3 + ESP32-CAM 3-tier hardware 와 Wi-Fi 클라우드 backend 로 구성된 실동작 IoT 제품의 내부 구조를 정리한다.
 
