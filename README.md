@@ -23,12 +23,14 @@
 |---|---|---|
 | 장치 안에서 | Arduino Nano가 센서와 릴레이를 맡고 P4가 터치 UI, ESP32-CAM이 영상을 담당 | ESP32-S3가 센서와 출력 14개를 담당하고 P4가 터치 UI를 제공 |
 | 장치 밖에서 | Node.js 서버에서 원격 제어와 장애 알림을 제공 | Rust 서버가 설정·이력·알림을 관리하고 웹과 Android가 공유 |
-| 읽을거리 | [KITV3 시스템 구조](docs/architecture.md) · [펌웨어 구성](firmware/README.md) | [v5의 현장 제어와 재배 분석](docs/v5.md) |
+| 읽을거리 | [KITV3 시스템 구조](docs/architecture.md) · [펌웨어 구성](firmware/README.md) | [v5의 현장 제어와 재배 분석](docs/v5.md) · [v5 구조](docs/v5-architecture.md) |
+
+두 세대 사이에는 시제품 v4가 있었습니다. 판단을 서버에서 장치로 옮긴 첫 세대입니다. 세 세대의 차이, 출력 14개와 묶음, 장치가 스스로 지키는 보호, 어디까지 실물로 확인했는지는 [v5 구조](docs/v5-architecture.md)에 정리했습니다.
 
 KITV3에서는 센서값이 멈춘 채 냉각이 18시간 계속된 적이 있습니다. 또 다른 날에는 네트워크가 2시간 18분 끊긴 사이 내부 온도가 32 °C까지 올랐습니다. 당시의 진단과 장치·서버에 더한 다섯 단계 방어책을 읽을 수 있습니다. [사고 분석](docs/incidents.md) · [개발기 원문](blog-post.md)
 
 ## 공개 자료
 
-이 저장소에는 제품 구조, 화면, 개발 검증 기록을 싣습니다. 초판과 이번 개정판은 각각 고정된 버전으로 인용할 수 있습니다. [KITV3 초판](https://github.com/yeyebee/refrigerator-farm-showcase/tree/v1.0-blog) · [v5 개정판](https://github.com/yeyebee/refrigerator-farm-showcase/tree/v1.1-blog) · [MIT 라이선스](LICENSE)
+이 저장소에는 제품 구조, 화면, 개발 검증 기록을 싣습니다. 초판과 이번 개정판은 각각 고정된 버전으로 인용할 수 있습니다. [KITV3 초판](https://github.com/yeyebee/refrigerator-farm-showcase/tree/v1.0-blog) · [v5 개정판](https://github.com/yeyebee/refrigerator-farm-showcase/tree/v1.1-blog) · [v5 구조 추가판](https://github.com/yeyebee/refrigerator-farm-showcase/tree/v1.2-blog) · [MIT 라이선스](LICENSE)
 
-여러 제조사의 센서와 제어기를 RS485로 연결하는 KS X 3267 통합제어기의 개발 기록도 공개하고 있습니다. [SerialLink 통합제어기 쇼케이스](https://github.com/yeyebee/seriallink-showcase)
+여러 제조사의 센서와 제어기를 RS485로 연결하는 KS X 3267 통합제어기의 개발 기록도 공개하고 있습니다. [SerialLink 통합제어기 쇼케이스](https://github.com/yeyebee/seriallink-showcase) · 키트 1세대부터 이어지는 [제품군 계보](https://github.com/yeyebee/seriallink-showcase/blob/main/docs/product-family.md) · [레거시 서버에서 Rust 서버로 옮기는 과정](https://github.com/yeyebee/seriallink-showcase/blob/main/docs/server-migration.md)

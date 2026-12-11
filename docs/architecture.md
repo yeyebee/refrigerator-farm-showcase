@@ -21,7 +21,7 @@
 이 문서는 **legacy 운영 backend** (Node Express + Vite SPA) 와만 통신하는 형태를 다룬다. 이 냉장고팜은 KS X 3267 표준 스택 (별도 프로젝트) 과는 서사·저장소·프로토콜이 완전히 분리되어 있다 — 자세한 관계는 §10 을 보라.
 
 관련 문서:
-- [blog-post.md](./blog-post.md) — 개발·사고·수리 서사
+- [blog-post.md](../blog-post.md) — 개발·사고·수리 서사
 - [incidents.md](./incidents.md) — 실측 사고 리포트 (18h freeze 사고 등)
 - [firmware/README.md](../firmware/README.md) — 빌드·플래시 절차
 
@@ -498,6 +498,9 @@ GET /api/stream/proxy/mjpeg/{streamId}?token={proxyToken}
 
 두 프로젝트는 **backend 도 별개**다. 냉장고팜은 legacy Node + Postgres 만 사용하고, 새 Rust + Timescale 스택과는 접점이 없다.
 
+> **이후 정정 (2026-12):** 위 서술은 KITV3 기준이다. 다음 세대인 v5 개발기는 새 Rust 서버에 붙는다 — [v5 구조](v5-architecture.md).
+> 두 서버가 한 호스트에서 공존하는 방식은 [SerialLink 쇼케이스의 서버 이전 문서](https://github.com/yeyebee/seriallink-showcase/blob/main/docs/server-migration.md)에 있다.
+
 Crosslink: [SerialLink KS X 3267 showcase](https://github.com/yeyebee/seriallink-showcase)
 
 ---
@@ -525,6 +528,6 @@ Crosslink: [SerialLink KS X 3267 showcase](https://github.com/yeyebee/seriallink
 | Remote webview 서비스 | `webview/server.js` |
 
 관련 문서:
-- [blog-post.md](./blog-post.md) — 개발 여정, 사고 및 수리 서사
+- [blog-post.md](../blog-post.md) — 개발 여정, 사고 및 수리 서사
 - [incidents.md](./incidents.md) — 상세 사고 리포트 (18h freeze 등)
 - [firmware/README.md](../firmware/README.md) — 빌드/플래시 절차
