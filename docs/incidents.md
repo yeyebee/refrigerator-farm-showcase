@@ -1,12 +1,12 @@
 # 사고 대응 및 다층 방어망 구축
 
-실 운영 device `D-23A08CD8` 에서 발생한 두 건의 사고 (18시간 냉각 폭주, 2시간 18분 네트워크 단절) 를 분석하고 그 결과 구축된 5중 다층 방어망을 소개합니다.
+실 운영 device 한 대 (이하 `D-XXXXXXXX`) 에서 발생한 두 건의 사고 (18시간 냉각 폭주, 2시간 18분 네트워크 단절) 를 분석하고 그 결과 구축된 5중 다층 방어망을 소개합니다.
 
 ---
 
 ## 개요
 
-냉장고팜 첫 필드 배포 device 인 `D-23A08CD8` 는 24시간 무인 운영되던 중 두 건의 심각한 사고를 겪었습니다.
+냉장고팜 첫 필드 배포 device 인 `D-XXXXXXXX` 는 24시간 무인 운영되던 중 두 건의 심각한 사고를 겪었습니다.
 
 | 사고 | 일시 | 지속 | 핵심 증상 |
 |---|---|---|---|
@@ -116,7 +116,7 @@ bool SensorManager::update()
     float humi = shtOk ? sht.getHumidity()    : currentReadings.humidity;
 
     /* 안전망 #2: 성공한 read 이지만 temp+humi 가 15분(90회) 동안 정확히
-       동일 → 센서 stuck (5-17 D-23A08CD8 18h 사고 패턴). 강제 reboot. */
+       동일 → 센서 stuck (5-17 18h 사고 패턴). 강제 reboot. */
     if (shtOk) {
         if (s_haveLastSample && temp == s_lastSampleTemp
                              && humi == s_lastSampleHumi) {
@@ -212,7 +212,7 @@ WITH s AS (
   SELECT created_at,
          created_at - LAG(created_at) OVER (ORDER BY created_at) AS gap
     FROM sensor_data
-   WHERE device_id='D-23A08CD8'
+   WHERE device_id='D-XXXXXXXX'
      AND created_at BETWEEN '2026-06-02 08:00+09'
                         AND '2026-06-02 13:00+09'
 )
@@ -277,7 +277,7 @@ MQTT 단절 → cmd 미도착 → cooling 발화 불가 구조입니다.
 
 ```c
 /* FIX (2026-06-02): MQTT disconnect 가 이 시간 이상 지속되면 esp_restart().
- * D-23A08CD8 사고: WiFi+MQTT reconnect 가 2h18m stuck → 환경 32°C 폭주.
+ * 2026-06-02 사고: WiFi+MQTT reconnect 가 2h18m stuck → 환경 32°C 폭주.
  * keepalive=25 + reconnect_timeout=3000 ms 라면 1분 안에 재연결 가능해야 정상.
  * 5분 으로 보수적 deadline 설정. backend_publish_task 가 250ms 마다 check. */
 #define MQTT_RECONNECT_DEADLINE_MS (5 * 60 * 1000)
@@ -314,7 +314,7 @@ if (event_base == WIFI_EVENT && event_id == WIFI_EVENT_STA_DISCONNECTED) {
     link_backend_notify_wifi_down();
 
     /* FIX (2026-06-02): WiFi 버튼 라벨/색상 즉시 갱신.
-     * D-23A08CD8 2h18m 단절 사고 시 메인 WiFi 버튼이 끊김을 반영 못 한 원인.
+     * 2h18m 단절 사고 시 메인 WiFi 버튼이 끊김을 반영 못 한 원인.
      * set_net_text() 는 네트워크 페이지의 상태 텍스트만 갱신하고
      * 메인 화면의 WiFi 상태 라벨 은 갱신하지 않음. */
     ui_app_wifi_set_status(false, NULL);
@@ -438,4 +438,4 @@ if (event_base == IP_EVENT && event_id == IP_EVENT_STA_GOT_IP) {
 
 ---
 
-*Case study: D-23A08CD8, 2026-05-17 & 2026-06-02*
+*Case study: 첫 배포 유닛, 2026-05-17 & 2026-06-02*

@@ -22,7 +22,7 @@ draft: false
 5. [ESP32-CAM MJPEG 스트림](#5-esp32-cam-mjpeg-스트림)
 6. [자체 UART 프로토콜 — 0xA5 / 0x5A](#6-자체-uart-프로토콜--0xa5--0x5a)
 7. [판매 채널 준비 — 인증·packaging·원격 지원](#7-판매-채널-준비--인증packaging원격-지원)
-8. [첫 사고 — D-23A08CD8 18h freeze (2026-05-17)](#8-첫-사고--d-23a08cd8-18h-freeze-2026-05-17)
+8. [첫 사고 — 18h freeze (2026-05-17)](#8-첫-사고--18h-freeze-2026-05-17)
 9. [다층 방어망 완성](#9-다층-방어망-완성)
 10. [두번째 사고 — 2026-06-02 2h18m 네트워크 단절 + 32°C 폭주](#10-두번째-사고--2026-06-02-2h18m-네트워크-단절--32c-폭주)
 11. [원격 지원 — remote-webview](#11-원격-지원--remote-webview)
@@ -217,7 +217,7 @@ UI task 가 `lv_label_set_text_fmt(...)` 로 라벨을 갱신한다.
 
 P4 는 세 방향으로 backend 와 통신한다.
 
-- **MQTT publish (up)** — 5초마다 최신 센서값을 `iot/sensor/D-23A08CD8` 같은 토픽에 JSON 으로 publish
+- **MQTT publish (up)** — 5초마다 최신 센서값을 `iot/sensor/D-XXXXXXXX` 같은 토픽에 JSON 으로 publish
 - **MQTT subscribe (down)** — backend 의 자동제어 evaluator 가 판단한 `gpio_cmd` (릴레이 on/off) 를 수신
 - **REST (occasional)** — OTA 업데이트 확인, WiFi credential 서버 등록
 
@@ -430,14 +430,14 @@ MJPEG proxy 는 그대로 통과되므로 카메라 뷰까지 원격에서 볼 �
 
 ---
 
-## 8. 첫 사고 — D-23A08CD8 18h freeze (2026-05-17)
+## 8. 첫 사고 — 18h freeze (2026-05-17)
 
 여기까지 왔으면 "제품이 잘 굴러가고 있다" 는 이야기다.
 실제로 초기 배포분은 몇 주간 잔잔히 돌았다. 그러다 2026 년 5 월 17 일, 냉장고팜 한 대에서 이상이 감지됐다.
 
 ### 8.1 증상
 
-- **디바이스**: D-23A08CD8 (KITV3, 사용자 배포분)
+- **디바이스**: `D-XXXXXXXX` (KITV3, 사용자 배포분)
 - **기간**: 2026-05-17 16:06:36 ~ 2026-05-18 10:14:32 (**18시간 7분 55초**)
 - **관측**: 냉장고팜 내부에 넣어둔 물이 **얼음** 이 됐다
 - **화면 표시**: 24°C, 습도 100%
@@ -658,7 +658,7 @@ Nano 의 sensor_manager 자체가 hang 하면 애플리케이션 방어망이 �
 
 ### 10.1 증상
 
-- **디바이스**: D-23A08CD8 (같은 유닛)
+- **디바이스**: `D-XXXXXXXX` (같은 유닛)
 - **기간**: 2026-06-02 09:08:46 ~ 11:27:15 KST (**2시간 18분 29초**)
 - **관측**: 챔버 온도 **22°C → 32°C 폭주** (사용자 현장 관찰)
 - **backend 상**: 이 2시간 동안 publish 0건, GPIO 상태 변화 0건
@@ -684,7 +684,7 @@ WITH s AS (
   SELECT created_at,
          created_at - LAG(created_at) OVER (ORDER BY created_at) AS gap
     FROM sensor_data
-   WHERE device_id='D-23A08CD8'
+   WHERE device_id='D-XXXXXXXX'
      AND created_at BETWEEN '2026-06-02 08:00+09' AND '2026-06-02 13:00+09'
 )
 SELECT to_char(created_at AT TIME ZONE 'Asia/Seoul','HH24:MI:SS'),
@@ -769,7 +769,7 @@ const shouldSendAlimtalk = deviceType && [
 ```c
 /* FIX (2026-06-02): MQTT reconnect watchdog.
  * MQTT_EVENT_DISCONNECTED 가 MQTT_RECONNECT_DEADLINE_MS 이상 지속되면 esp_restart().
- * D-23A08CD8 사고 (09:08-11:27 KST, 2h18m 단절 + 22→32°C 폭주) 의 belt-and-suspenders:
+ * 2026-06-02 사고 (09:08-11:27 KST, 2h18m 단절 + 22→32°C 폭주) 의 belt-and-suspenders:
  * keepalive 25s + reconnect_timeout 3000ms 가 정상 동작하면 도달 안 함. */
 #define MQTT_RECONNECT_DEADLINE_MS (5 * 60 * 1000)
 
@@ -988,7 +988,7 @@ CRC 를 안 넣어도 UART 노이즈로 문제 생긴 적이 없고, address 개
 
 - **냉장고팜 (KITV3) 는 현재 운영 중.**
   사고 fix 배포 이후 실 사용자 유닛들이 안정적으로 돌고 있다.
-  D-23A08CD8 (사고 당사 유닛) 도 fix 후 재발 없이 계속 작동.
+  사고 당사 유닛도 fix 후 재발 없이 계속 작동.
 
 - **다층 방어망은 8층까지 완성**. 각 층이 겨냥하는 실패 모드가 명시적으로 정의되어 있고,
   이번 두 사고와 유사한 패턴은 다 커버된다.
@@ -1040,4 +1040,4 @@ ESP32-S3 master + ESP32-C3 slave 노드 + JC-ESP32P4-M3 HMI 조합.
 ---
 
 *이 글은 냉장고팜 개발 과정의 실제 사고 로그와 코드 변경을 바탕으로 재구성한 것이다.
-디바이스 식별자 (D-23A08CD8) 는 테스트 목적으로 그대로 남겨두었으며, 개인 정보나 서비스 호스트는 익명화했다.*
+디바이스 식별자는 자리표시 (`D-XXXXXXXX`) 로 바꿨고, 개인 정보나 서비스 호스트도 익명화했다.*

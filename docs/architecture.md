@@ -187,7 +187,7 @@ packet[3] = (uint8_t)h;
 ### 4.1 링크 요약
 
 - **프로토콜**: MQTT (mosquitto broker), REST 는 OTA / claim 초기 부트스트랩용
-- **Device ID**: `D-XXXXXXXX` (Wi-Fi MAC 하위 4 바이트 hex 대문자). 예: `D-23A08CD8`
+- **Device ID**: `D-XXXXXXXX` (Wi-Fi MAC 하위 4 바이트 hex 대문자)
 - **Auth**: hello 페이로드에 `claimToken` (기기 카테고리별 사전 발급 문자열) + `deviceId` + `mac`
 - **QoS**: 대부분 0 — 손실은 다음 tick 텔레메트리로 자연 복구됨
 
@@ -213,7 +213,7 @@ snprintf(payload, sizeof(payload),
          CLAIM_TOKEN, DEVICE_TYPE, s_device_id, cam_mac, cam_ip);
 ```
 
-- `CLAIM_TOKEN` — 이 완제품 라인의 사전 발급 문자열 (`ET-SFARM-KITV3-04080`)
+- `CLAIM_TOKEN` — 이 완제품 라인의 사전 발급 문자열 (값은 싣지 않음)
 - `DEVICE_TYPE` — `"smartfarm-kit-v3"`
 - `cam_mac` / `cam_ip` — Nano 가 relay 해준 ESP32-CAM 주소 (사용자 UI 에서 카메라 URL 자동 조립용)
 
@@ -223,7 +223,7 @@ snprintf(payload, sizeof(payload),
 
 ### 4.4 Reconnect watchdog
 
-Wi-Fi 약한 환경에서 좀비 연결 (TCP 는 살아있지만 PUBACK 미도달) 을 빠르게 감지·회복하기 위해 keepalive 를 25 s 로 짧게 잡고 (`MQTT_KEEPALIVE=25`, `MQTT_TIMEOUT_MS=6000`, `MQTT_RECONNECT_MS=3000`), disconnect 지속 시간이 5 분을 넘으면 `esp_restart()` 로 하드 리셋한다. 다층 방어망 4차 레이어에 해당 — D-23A08CD8 사고 (2 h 18 m reconnect stuck → 냉장고 폭주) 이후 도입.
+Wi-Fi 약한 환경에서 좀비 연결 (TCP 는 살아있지만 PUBACK 미도달) 을 빠르게 감지·회복하기 위해 keepalive 를 25 s 로 짧게 잡고 (`MQTT_KEEPALIVE=25`, `MQTT_TIMEOUT_MS=6000`, `MQTT_RECONNECT_MS=3000`), disconnect 지속 시간이 5 분을 넘으면 `esp_restart()` 로 하드 리셋한다. 다층 방어망 4차 레이어에 해당 — 첫 배포 유닛의 사고 (2 h 18 m reconnect stuck → 냉장고 폭주) 이후 도입.
 
 ### 4.5 Backend 스택 요약
 
@@ -363,7 +363,7 @@ P4 가 죽어도:
 
 ### 7.4 5중 방어망
 
-D-23A08CD8 사고 (18시간 sensor freeze → 냉장고 내부 32°C 폭주) 이후 도입된 다층 방어망:
+첫 배포 유닛의 사고 (18시간 sensor freeze → 냉장고 내부 32°C 폭주) 이후 도입된 다층 방어망:
 
 ```
 1차: Nano temp+humi 15분 identical → reboot (사고 패턴 직접 방어)
@@ -526,5 +526,5 @@ Crosslink: [SerialLink KS X 3267 showcase](https://github.com/yeyebee/seriallink
 
 관련 문서:
 - [blog-post.md](./blog-post.md) — 개발 여정, 사고 및 수리 서사
-- [incidents.md](./incidents.md) — 상세 사고 리포트 (D-23A08CD8 18h freeze 등)
+- [incidents.md](./incidents.md) — 상세 사고 리포트 (18h freeze 등)
 - [firmware/README.md](../firmware/README.md) — 빌드/플래시 절차
